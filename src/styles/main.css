@@ -801,3 +801,15 @@ body:has(.site-shell[data-motion="paused"]) .ticket-launch-party{display:none}
 @media(min-width:900px){.housefull-page:has(.housefull-reopening) .housefull-content{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.housefull-page:has(.housefull-reopening) .housefull-content>*{grid-column:1/-1}.housefull-page:has(.housefull-reopening) .housefull-reopening{grid-column:1;width:100%;margin:22px 0 0;align-content:center}.housefull-page:has(.housefull-reopening) .housefull-ticket-holder{grid-column:2;width:100%;margin:22px 0 0}.housefull-page:has(.housefull-reopening) .housefull-divider{margin-top:20px}}
 @media(max-width:600px){.housefull-reopening{margin-top:18px;padding:18px 16px}.housefull-reopening h2{font-size:19px}.housefull-reopening p{font-size:12px}.housefull-reopening-label{font-size:8px}.housefull-reopening>strong{font-size:24px}}
 .housefull-page:has(.housefull-reopening) .housefull-status{justify-self:center}
+
+/* Online-only booking notice for the final festival day. */
+.online-booking-marquee{position:relative;display:flex;align-items:center;min-height:44px;background:#f2d494;border-bottom:1px solid #d2ad68;color:#681c18;overflow:hidden;isolation:isolate}
+.online-booking-window{overflow:hidden;min-width:0;flex:1}
+.online-booking-track{display:flex;width:max-content;animation:online-booking-scroll 28s linear infinite;will-change:transform}
+.online-booking-group{display:inline-flex;align-items:center;flex-shrink:0;gap:28px;padding:11px 14px;font-size:12px;letter-spacing:1.3px;line-height:1.6;white-space:nowrap}
+.online-booking-group>span{color:#9b2a20;font-size:16px}
+.online-booking-marquee>button{align-self:stretch;display:grid;place-items:center;flex-shrink:0;width:44px;min-height:44px;border:0;border-left:1px solid #c9a35d;background:#f2d494;color:#681c18;cursor:pointer}
+.online-booking-marquee[data-paused="true"] .online-booking-track,.online-booking-marquee:hover .online-booking-track,.online-booking-marquee:focus-within .online-booking-track{animation-play-state:paused}
+@keyframes online-booking-scroll{to{transform:translateX(-50%)}}
+@media(max-width:600px){.online-booking-group{font-size:10px;letter-spacing:.8px;gap:22px}}
+@media(prefers-reduced-motion:reduce){.online-booking-track{animation:none;width:100%}.online-booking-group{white-space:normal;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:10px;text-align:center}.online-booking-group+ .online-booking-group{display:none}.online-booking-marquee>button{display:none}}
