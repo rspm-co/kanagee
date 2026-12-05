@@ -12,7 +12,7 @@ const standardPublicPages=[
   {path:'/privacy/',title:'KANAGEE — Privacy Information',description:'How the KANAGEE website uses ticket-interest mobile numbers, analytics, and browser storage.'},
 ];
 
-export const publicPages=event.housefull?standardPublicPages.map(page=>({...page,title:'KANAGEE is Housefull — All Tickets Booked',description:'Thank you for your overwhelming response. All KANAGEE tickets are booked, and we are unable to accept further bookings.'})):standardPublicPages;
+export const publicPages=event.housefull?standardPublicPages.map(page=>({...page,title:'KANAGEE is Housefull Today — Bookings Reopen at Midnight',description:'Bookings for 5th December 2026 are full. Bookings for 6th December 2026 open after 12:00 AM (midnight), IST. View your previously booked ticket.'})):standardPublicPages;
 
 export const informationPages={
   '/contact':{heading:'Contact KANAGEE',intro:'Planning your visit or looking for booking information? Get in touch with the KANAGEE team.',sections:[

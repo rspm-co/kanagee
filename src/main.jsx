@@ -10,7 +10,7 @@ async function start(){
  if(event.housefull&&path!=='/admin'){
   const {default:HousefullPage}=await import('./components/HousefullPage');
   createRoot(document.getElementById('root')).render(<HousefullPage/>);
-  document.title='KANAGEE is Housefull — All Tickets Booked';
+  document.title='KANAGEE is Housefull Today — Bookings Reopen at Midnight';
   return;
  }
  let Page,chrome=false;

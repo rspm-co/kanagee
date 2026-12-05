@@ -787,3 +787,17 @@ body:has(.site-shell[data-motion="paused"]) .ticket-launch-party{display:none}
 .housefull-ticket-holder small{display:block;color:#9a8370;font-size:10px;line-height:1.5;margin-top:8px}
 @media(max-height:800px){.housefull-page{padding-block:28px}.housefull-logo{width:58px;margin-bottom:8px}.housefull-kicker{margin-bottom:14px}.housefull-status{margin-bottom:12px}.housefull-page h1>strong{font-size:clamp(52px,11vw,110px)}.housefull-thanks{margin:16px 0 8px}.housefull-ticket-holder{margin-top:16px;padding:14px 18px}.housefull-divider{margin:14px auto 10px}}
 @media(max-width:600px){.housefull-ticket-holder{padding:16px;margin-top:18px}.housefull-ticket-holder h2{font-size:17px}.housefull-view-ticket{width:100%}.housefull-ticket-holder p{font-size:12px}}
+.housefull-reopening{max-width:480px;margin:20px auto 0;padding:20px 22px;background:#94271f;color:#fff8ed;border:1px solid #b7884c;border-radius:14px;box-shadow:0 8px 26px #7b261517}
+.housefull-reopening-label{font-size:9px;font-weight:600;letter-spacing:1.6px;color:#f0cf97}
+.housefull-reopening h2{font:400 20px/1.3 Georgia,serif;letter-spacing:0;margin:9px 0 8px;color:#fff8ed}
+.housefull-reopening>strong{display:block;font-size:clamp(22px,3vw,30px);line-height:1.3;font-weight:700;color:#fff8ed}
+.housefull-reopening p{font-size:13px;line-height:1.6;margin:10px 0 0;color:#f8e5ca}
+.housefull-reopening time{font-weight:700;color:#fff8ed}
+.housefull-page:has(.housefull-reopening){padding-block:30px}
+.housefull-page:has(.housefull-reopening) .housefull-logo{width:66px;margin-bottom:10px}
+.housefull-page:has(.housefull-reopening) .housefull-kicker{margin-bottom:16px}
+.housefull-page:has(.housefull-reopening) h1>strong{font-size:clamp(53px,10vw,112px)}
+.housefull-page:has(.housefull-reopening) .housefull-thanks{margin-top:16px}
+@media(min-width:900px){.housefull-page:has(.housefull-reopening) .housefull-content{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.housefull-page:has(.housefull-reopening) .housefull-content>*{grid-column:1/-1}.housefull-page:has(.housefull-reopening) .housefull-reopening{grid-column:1;width:100%;margin:22px 0 0;align-content:center}.housefull-page:has(.housefull-reopening) .housefull-ticket-holder{grid-column:2;width:100%;margin:22px 0 0}.housefull-page:has(.housefull-reopening) .housefull-divider{margin-top:20px}}
+@media(max-width:600px){.housefull-reopening{margin-top:18px;padding:18px 16px}.housefull-reopening h2{font-size:19px}.housefull-reopening p{font-size:12px}.housefull-reopening-label{font-size:8px}.housefull-reopening>strong{font-size:24px}}
+.housefull-page:has(.housefull-reopening) .housefull-status{justify-self:center}
