@@ -3,16 +3,9 @@ import {createRoot} from 'react-dom/client';
 import SiteShell from './components/SiteShell';
 import {SiteHeader,SiteFooter} from './components/SiteChrome';
 import './styles/main.css';
-import {event} from './config/event';
 
 async function start(){
  const path=window.location.pathname.replace(/\/$/,'');
- if(event.housefull&&path!=='/admin'){
-  const {default:HousefullPage}=await import('./components/HousefullPage');
-  createRoot(document.getElementById('root')).render(<HousefullPage/>);
-  document.title='KANAGEE is Housefull — All Tickets Booked';
-  return;
- }
  let Page,chrome=false;
  if(path==='/admin')Page=(await import('./components/Admin')).default;
  else if(path==='/about')Page=(await import('./components/AboutPage')).default;
