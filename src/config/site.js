@@ -3,7 +3,7 @@ import {organiser} from './organiser.js';
 
 export const siteUrl='https://kanagee.com';
 export const mapsUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(venueFullAddress);
-export const publicPages=[
+const standardPublicPages=[
   {path:'/',title:'KANAGEE — Maharashtra Food Festival · Plan Your Visit',description:'Explore Maharashtra’s flavours at KANAGEE from '+event.dates+' at '+event.venue+', Pune. Open 12 PM–9 PM.'+(event.ticketBookingEnabled?' Book through the Ladachi Kulfi mobile app.':'')},
   {path:'/festival/',title:'Explore KANAGEE — Food, Culture & Experiences',description:'Discover regional food, women-led kitchens, the gallery, and confirmed business talks and conferences at KANAGEE in Pune.'},
   {path:'/about/',title:'About KANAGEE — Our Organisers & Vision',description:'KANAGEE is a food and catering brand that also organises food festivals and events, celebrating Maharashtra’s culinary heritage.'},
@@ -11,6 +11,8 @@ export const publicPages=[
   {path:'/terms/',title:'KANAGEE — Website & Booking Information',description:'Website information, app booking guidance, and content-use terms for KANAGEE visitors.'},
   {path:'/privacy/',title:'KANAGEE — Privacy Information',description:'How the KANAGEE website uses ticket-interest mobile numbers, analytics, and browser storage.'},
 ];
+
+export const publicPages=event.housefull?standardPublicPages.map(page=>({...page,title:'KANAGEE is Housefull — All Tickets Booked',description:'Thank you for your overwhelming response. All KANAGEE tickets are booked, and we are unable to accept further bookings.'})):standardPublicPages;
 
 export const informationPages={
   '/contact':{heading:'Contact KANAGEE',intro:'Planning your visit or looking for booking information? Get in touch with the KANAGEE team.',sections:[
