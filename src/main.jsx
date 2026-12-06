@@ -6,11 +6,13 @@ import './styles/main.css';
 import {event} from './config/event';
 
 async function start(){
+ const runtime=window.__KANAGEE_BOOKING_STATUS__;
+ if(typeof runtime?.housefull==='boolean'){event.housefull=runtime.housefull;event.ticketBookingEnabled=!runtime.housefull}
  const path=window.location.pathname.replace(/\/$/,'');
  if(event.housefull&&path!=='/admin'){
   const {default:HousefullPage}=await import('./components/HousefullPage');
   createRoot(document.getElementById('root')).render(<HousefullPage/>);
-  document.title='KANAGEE is Housefull Today — Bookings Reopen at Midnight';
+  document.title='KANAGEE is Housefull — Bookings Closed';
   return;
  }
  let Page,chrome=false;

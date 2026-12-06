@@ -813,3 +813,12 @@ body:has(.site-shell[data-motion="paused"]) .ticket-launch-party{display:none}
 @keyframes online-booking-scroll{to{transform:translateX(-50%)}}
 @media(max-width:600px){.online-booking-group{font-size:10px;letter-spacing:.8px;gap:22px}}
 @media(prefers-reduced-motion:reduce){.online-booking-track{animation:none;width:100%}.online-booking-group{white-space:normal;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:10px;text-align:center}.online-booking-group+ .online-booking-group{display:none}.online-booking-marquee>button{display:none}}
+
+/* Persistent Housefull control in the private dashboard. */
+.admin-booking-control{display:flex;align-items:center;flex-wrap:wrap;gap:24px;padding:26px;margin-bottom:30px;border:1px solid #dec9aa;border-radius:16px;background:#fff8e9}
+.admin-booking-control>div:first-child{flex:1;min-width:230px}.admin-booking-control h2{font-size:25px;margin:10px 0;line-height:1.2}.admin-booking-control p{font-size:14px;line-height:1.6;margin:0 0 7px}.admin-booking-control small{font-size:12px;line-height:1.6;color:var(--muted)}
+.admin-booking-actions{display:flex;align-items:center;gap:15px;flex-direction:column}.admin-booking-actions>a{font-size:12px;color:var(--maroon)}
+.admin-housefull-switch{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:10px 14px;border:1px solid #d4b997;border-radius:10px;background:white;color:var(--deep);font-weight:600;font-size:13px;cursor:pointer}.admin-housefull-switch:disabled{opacity:.6;cursor:wait}
+.admin-switch-track{display:inline-flex;width:46px;height:26px;padding:3px;border-radius:20px;background:#50784e}.admin-switch-track>span{display:block;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px #0003}.admin-housefull-switch[aria-checked="true"] .admin-switch-track{background:#98291f}.admin-housefull-switch[aria-checked="true"] .admin-switch-track>span{transform:translateX(20px)}
+.admin-booking-control>.admin-error,.admin-booking-success{width:100%;margin:0}.admin-booking-success{color:#37633a;font-size:13px}
+@media(max-width:600px){.admin-booking-control{padding:20px;gap:18px}.admin-booking-actions{align-items:flex-start}.admin-housefull-switch{width:100%}}

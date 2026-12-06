@@ -6,7 +6,7 @@ import {createHmac,createHash,timingSafeEqual,randomBytes} from 'node:crypto';
 const cookieName='__Host-kanagee_admin';
 const ttl=3600;
 const equal=(a,b)=>timingSafeEqual(createHash('sha256').update(String(a)).digest(),createHash('sha256').update(String(b)).digest());
-export function adminRoutes({pool,origin,admin={}}){
+export function adminRoutes({pool,origin,admin={},bookingStatusStore,defaultHousefull=false}){
   const router=express.Router();
   const ready=typeof admin.password==='string'&&admin.password.length>=12&&typeof admin.secret==='string'&&admin.secret.length>=32;
   const sign=value=>createHmac('sha256',admin.secret).update(value).digest('base64url');
@@ -36,6 +36,21 @@ export function adminRoutes({pool,origin,admin={}}){
     }catch{return res.status(401).json({ok:false,message:'Please sign in again.'})}
   });
   router.get('/session',(_req,res)=>res.json({ok:true}));
+  router.get('/booking-status',async(_req,res)=>{
+    try{
+      const saved=await bookingStatusStore.get({fresh:true});
+      res.json({ok:true,housefull:saved?.housefull??defaultHousefull,updatedAt:saved?.updatedAt??null});
+    }catch{return res.status(503).json({ok:false,message:'Unable to load booking status. Check the database connection and settings-table permissions.'})}
+  });
+  router.put('/booking-status',async(req,res)=>{
+    if(req.get('origin')!==origin)return res.status(403).json({ok:false,message:'Request origin was rejected.'});
+    if(!req.is('application/json'))return res.status(415).json({ok:false});
+    if(typeof req.body?.housefull!=='boolean')return res.status(422).json({ok:false,message:'Choose Housefull on or off.'});
+    try{
+      const saved=await bookingStatusStore.set(req.body.housefull);
+      res.json({ok:true,...saved});
+    }catch{return res.status(503).json({ok:false,message:'Booking status was not saved. Check the database connection and settings-table permissions, then try again.'})}
+  });
   router.get('/interests/export',async(req,res)=>{
     if(!pool)return res.status(503).json({ok:false,message:'Database is not configured.'});
     const search=typeof req.query.search==='string'?req.query.search.replace(/\D/g,'').slice(0,12):'';

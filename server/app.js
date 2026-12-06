@@ -2,14 +2,24 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import {adminRoutes} from './admin.js';
 import {agentRoutes} from './agents.js';
+import {createBookingStatusStore} from './bookingStatus.js';
+import {readFileSync} from 'node:fs';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
 
-export function createApp({pool, origin, staticDirectory, admin}) {
+export function createApp({pool, origin, staticDirectory, admin,bookingStatusStore,defaultHousefull=false}) {
   const app=express();
+  const bookingStore=bookingStatusStore??createBookingStatusStore({pool});
+  const status=async()=>{try{return (await bookingStore.get())?.housefull??defaultHousefull}catch{return defaultHousefull}};
+  const runtimeDirectory=resolve(staticDirectory,'../site-pages');
+  let runtimeRoutes={};try{runtimeRoutes=JSON.parse(readFileSync(resolve(runtimeDirectory,'routes.json'),'utf8'))}catch{}
+  const templates=new Map();
   app.disable('x-powered-by');
+  app.get('/api/booking-status',async(_req,res)=>{res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');res.json({ok:true,housefull:await status()})});
   app.use('/api', (_req,res,next)=>{res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');next()});
   app.use('/api',rateLimit({windowMs:60_000,limit:15,standardHeaders:'draft-7',legacyHeaders:false,message:{ok:false,message:'Please try again in a minute.'}}));
   app.use('/api',express.json({limit:'2kb'}));
-  app.use('/api/admin',adminRoutes({pool,origin,admin}));
+  app.use('/api/admin',adminRoutes({pool,origin,admin,bookingStatusStore:bookingStore,defaultHousefull}));
   app.get('/api/health',(_req,res)=>res.json({ok:true}));
   const register=async(req,res)=>{
     if(req.get('origin')&&req.get('origin')!==origin)return res.status(403).json({ok:false});
@@ -34,6 +44,17 @@ export function createApp({pool, origin, staticDirectory, admin}) {
   app.get('/register', (_req,res)=>{
     res.set('Cache-Control','no-store');
     res.redirect(302,'/');
+  });
+  // Choose a prerendered page before sending HTML, so the wrong screen never flashes.
+  app.use(async(req,res,next)=>{
+    if(!['GET','HEAD'].includes(req.method))return next();
+    const route=req.path.replace(/\/index\.html$/,'/').replace(/\/$/,'')||'/';
+    const name=runtimeRoutes[route];if(typeof name!=='string')return next();
+    const file=name+'.'+(await status()?'housefull':'open')+'.html';
+    try{
+      if(!templates.has(file))templates.set(file,await readFile(resolve(runtimeDirectory,file),'utf8'));
+      res.set('Cache-Control','no-store');res.type('html').send(templates.get(file));
+    }catch{res.status(503).type('text').send('The website is temporarily unavailable. Please try again shortly.')}
   });
   app.use(express.static(staticDirectory,{dotfiles:'deny',index:'index.html',setHeaders(res,file){
     const name=file.replaceAll('\\','/');
