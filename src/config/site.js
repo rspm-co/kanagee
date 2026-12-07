@@ -4,13 +4,16 @@ import {organiser} from './organiser.js';
 export const siteUrl='https://kanagee.com';
 export const mapsUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(venueFullAddress);
 const standardPublicPages=[
-  {path:'/',title:'KANAGEE — Maharashtra Food Festival · Plan Your Visit',description:'Explore Maharashtra’s flavours at KANAGEE from '+event.dates+' at '+event.venue+', Pune. Open 12 PM–9 PM.'+(event.ticketBookingEnabled?' Book through the Ladachi Kulfi mobile app.':'')},
+  {path:'/feedback/',title:'KANAGEE Festival Feedback — Share Your Experience',description:'Rate the food, stalls, hygiene, ticketing, facilities, management, and events at KANAGEE. Share your experience and suggestions with the organisers.'},
+  {path:'/',title:event.feedbackEnabled?'Thank You, Pune — Share Your KANAGEE Experience':'KANAGEE — Maharashtra Food Festival · Plan Your Visit',description:event.feedbackEnabled?'Thank you for celebrating KANAGEE 2026. Share your feedback and help us make future experiences better.':'Explore Maharashtra’s flavours at KANAGEE from '+event.dates+' at '+event.venue+', Pune. Open 12 PM–9 PM.'+(event.ticketBookingEnabled?' Book through the Ladachi Kulfi mobile app.':'')},
   {path:'/festival/',title:'Explore KANAGEE — Food, Culture & Experiences',description:'Discover regional food, women-led kitchens, the gallery, and confirmed business talks and conferences at KANAGEE in Pune.'},
+
   {path:'/about/',title:'About KANAGEE — Our Organisers & Vision',description:'KANAGEE is a food and catering brand that also organises food festivals and events, celebrating Maharashtra’s culinary heritage.'},
   {path:'/contact/',title:'Contact KANAGEE — Help & Venue',description:'Call KANAGEE toll-free on 1800 210 3696. Find the festival venue, visiting hours, and official Instagram profile.'},
   {path:'/terms/',title:'KANAGEE — Website & Booking Information',description:'Website information, app booking guidance, and content-use terms for KANAGEE visitors.'},
   {path:'/privacy/',title:'KANAGEE — Privacy Information',description:'How the KANAGEE website uses ticket-interest mobile numbers, analytics, and browser storage.'},
 ];
+
 
 export const publicPages=standardPublicPages;
 
@@ -34,6 +37,7 @@ export const informationPages={
     {title:'Access and requests',text:'Access to the contact dashboard is restricted to signed-in administrators. To request access to, correction of, or deletion of your registration details, contact the organiser on '+event.contact.telephone+'.',href:'tel:'+event.contact.tel,linkLabel:'Call about your information'},
     {title:'Analytics',text:'This website uses Google Analytics to understand how visitors use the site. Google may use cookies and process device and browsing information. Hosting or Cloudflare services may also collect operational or analytics information.',href:'https://policies.google.com/privacy',linkLabel:'Google privacy information'},
     {title:'Advertising measurement',text:'We use Meta Pixel to measure visits and understand the effectiveness of our advertising. Meta may use cookies and process browsing and device information.',href:'https://www.facebook.com/privacy/policy/',linkLabel:'Meta privacy information'},
+    {title:'Festival feedback',text:'The feedback form stores your visit dates, overall and department ratings, and comments for the KANAGEE team to improve future events. Your name is optional. A mobile number is saved only when you permit follow-up about your feedback. Responses are accessible only to signed-in administrators and are not published on the website.'},
     {title:'Session recordings',text:'We use Microsoft Clarity on the public website to understand visitor interactions through session recordings and heatmaps. Clarity may use cookies and collect interaction, device, and browsing information. This helps us improve the website.',href:'https://privacy.microsoft.com/privacystatement',linkLabel:'Microsoft privacy information'},
     {title:'Browser storage',text:'The site stores the animation preference in local storage. Administrator sign-in uses a secure session cookie. Session storage remembers whether the ticket popup has been shown, so it does not automatically repeat on refresh during the same browsing session.'},
     {title:'External services',text:'Instagram, Google Maps, and the Ladachi Kulfi booking app have their own privacy policies. Review their policies when using those services.'},

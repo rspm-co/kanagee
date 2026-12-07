@@ -6,9 +6,11 @@ import {createBookingStatusStore} from './bookingStatus.js';
 import {readFileSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {createFeedbackService} from './feedback.js';
 
-export function createApp({pool, origin, staticDirectory, admin,bookingStatusStore,defaultHousefull=false}) {
+export function createApp({pool, origin, staticDirectory, admin,bookingStatusStore,defaultHousefull=false,feedbackService}) {
   const app=express();
+  const feedback=feedbackService??createFeedbackService({pool});
   const bookingStore=bookingStatusStore??createBookingStatusStore({pool});
   const status=async()=>{try{return (await bookingStore.get())?.housefull??defaultHousefull}catch{return defaultHousefull}};
   const runtimeDirectory=resolve(staticDirectory,'../site-pages');
@@ -18,8 +20,15 @@ export function createApp({pool, origin, staticDirectory, admin,bookingStatusSto
   app.get('/api/booking-status',async(_req,res)=>{res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');res.json({ok:true,housefull:await status()})});
   app.use('/api', (_req,res,next)=>{res.set('Cache-Control','no-store');res.set('X-Content-Type-Options','nosniff');next()});
   app.use('/api',rateLimit({windowMs:60_000,limit:15,standardHeaders:'draft-7',legacyHeaders:false,message:{ok:false,message:'Please try again in a minute.'}}));
+  app.use('/api/feedback',express.json({limit:'32kb'}));
   app.use('/api',express.json({limit:'2kb'}));
-  app.use('/api/admin',adminRoutes({pool,origin,admin,bookingStatusStore:bookingStore,defaultHousefull}));
+  app.use('/api/admin',adminRoutes({pool,origin,admin,bookingStatusStore:bookingStore,defaultHousefull,feedbackService:feedback}));
+  app.post('/api/feedback',rateLimit({windowMs:15*60_000,limit:10,standardHeaders:'draft-7',legacyHeaders:false,message:{ok:false,message:'You have submitted several responses. Please try again later.'}}),async(req,res)=>{
+    if(req.get('origin')!==origin)return res.status(403).json({ok:false,message:'Please submit feedback from the KANAGEE website.'});
+    if(!req.is('application/json'))return res.status(415).json({ok:false,message:'Please use the feedback form.'});
+    try{const result=await feedback.submit(req.body);res.status(result.ok?201:422).json(result)}
+    catch{console.error('Festival feedback could not be saved.');res.status(503).json({ok:false,message:'Your feedback could not be saved. Please try again shortly; your answers are still on this page.'})}
+  });
   app.get('/api/health',(_req,res)=>res.json({ok:true}));
   const register=async(req,res)=>{
     if(req.get('origin')&&req.get('origin')!==origin)return res.status(403).json({ok:false});

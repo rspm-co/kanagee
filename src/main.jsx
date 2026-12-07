@@ -7,9 +7,13 @@ import {event} from './config/event';
 
 async function start(){
  const runtime=window.__KANAGEE_BOOKING_STATUS__;
- if(typeof runtime?.housefull==='boolean'){event.housefull=runtime.housefull;event.ticketBookingEnabled=!runtime.housefull}
+ if(typeof runtime?.housefull==='boolean'){event.housefull=runtime.housefull;event.ticketBookingEnabled=!runtime.housefull&&!event.feedbackEnabled}
  const path=window.location.pathname.replace(/\/$/,'');
- if(event.housefull&&path!=='/admin'){
+ if(path==='/feedback'||(event.feedbackEnabled&&(path===''||(event.housefull&&!['/admin','/about','/contact','/terms','/privacy'].includes(path))))){
+  const {default:Page}=path==='/feedback'?await import('./components/FeedbackPage'):await import('./components/PostEventPage');
+  createRoot(document.getElementById('root')).render(<Page/>);return;
+ }
+ if(event.housefull&&path!=='/admin'&&!['/about','/contact','/terms','/privacy'].includes(path)){
   const {default:HousefullPage}=await import('./components/HousefullPage');
   createRoot(document.getElementById('root')).render(<HousefullPage/>);
   document.title='KANAGEE is Housefull — Bookings Closed';
@@ -19,7 +23,7 @@ async function start(){
  if(path==='/admin')Page=(await import('./components/Admin')).default;
  else if(path==='/about')Page=(await import('./components/AboutPage')).default;
  else if(path==='/festival')Page=(await import('./components/FestivalPage')).default;
- else if(['/contact','/terms','/privacy'].includes(path)){Page=(await import('./components/InformationPage')).default;chrome=true}
+ else if(['/about','/contact','/terms','/privacy'].includes(path)){Page=(await import('./components/InformationPage')).default;chrome=true}
  else Page=(await import('./components/LandingPage')).default;
  createRoot(document.getElementById('root')).render(<React.StrictMode><SiteShell path={path}>{paused=><Page path={path} paused={paused} {...(chrome?{header:<SiteHeader/>,footer:<SiteFooter/>}:path===''?{footer:<SiteFooter/>}:{})}/>}</SiteShell></React.StrictMode>);
  if(navigator.modelContext?.registerTool)void import('./agentTools.js').then(({registerAgentTools})=>registerAgentTools());

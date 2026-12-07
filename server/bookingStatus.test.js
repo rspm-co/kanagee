@@ -41,14 +41,14 @@ test('only authenticated same-origin boolean updates can change Housefull mode',
  });
 });
 
-test('public HTML changes before JavaScript runs and survives an app restart',async()=>{
+test('saved mode is injected before JavaScript and post-event feedback stays available after restart',async()=>{
  const pool=database();
  await withServer({pool,defaultHousefull:true},async base=>{
   const closed=await fetch(base+'/');const html=await closed.text();
-  assert.match(html,/housefull-title/);assert.match(html,/View Your Ticket/);assert.doesNotMatch(html,/Bookings for tomorrow|5th December/);
+  assert.ok(html.includes('post-event-page'));assert.ok(html.includes('Share your experience'));assert.doesNotMatch(html,/Bookings for tomorrow|5th December/);
   assert.match(html,/__KANAGEE_BOOKING_STATUS__=\{"housefull":true\}/);assert.match(closed.headers.get('cache-control'),/no-store/);
   const Cookie=await signIn(base);await fetch(base+'/api/admin/booking-status',{method:'PUT',headers:{Cookie,Origin:origin,'Content-Type':'application/json'},body:'{"housefull":false}'});
-  const open=await(await fetch(base+'/festival/')).text();assert.doesNotMatch(open,/id="housefull-title"/);assert.match(open,/href="https:\/\/booking.kanagee.com\/e\/kanagee"/);
+  const open=await(await fetch(base+'/festival/')).text();assert.doesNotMatch(open,/id="housefull-title"/);assert.ok(!open.includes('href="https://booking.kanagee.com/e/kanagee"'));
   assert.match(open,/__KANAGEE_BOOKING_STATUS__=\{"housefull":false\}/);
  });
  await withServer({pool,defaultHousefull:true},async base=>{assert.equal((await(await fetch(base+'/api/booking-status')).json()).housefull,false);assert.doesNotMatch(await(await fetch(base+'/')).text(),/id="housefull-title"/)});
@@ -60,6 +60,6 @@ test('database failures never report an unsaved toggle as successful',async()=>{
   assert.equal((await(await fetch(base+'/api/booking-status')).json()).housefull,true);
   const Cookie=await signIn(base);const r=await fetch(base+'/api/admin/booking-status',{method:'PUT',headers:{Cookie,Origin:origin,'Content-Type':'application/json'},body:'{"housefull":false}'});
   assert.equal(r.status,503);assert.equal((await r.json()).ok,false);
-  assert.match(await(await fetch(base+'/')).text(),/housefull-title/);
+  assert.ok((await(await fetch(base+'/')).text()).includes('post-event-page'));
  });
 });

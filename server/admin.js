@@ -6,7 +6,7 @@ import {createHmac,createHash,timingSafeEqual,randomBytes} from 'node:crypto';
 const cookieName='__Host-kanagee_admin';
 const ttl=3600;
 const equal=(a,b)=>timingSafeEqual(createHash('sha256').update(String(a)).digest(),createHash('sha256').update(String(b)).digest());
-export function adminRoutes({pool,origin,admin={},bookingStatusStore,defaultHousefull=false}){
+export function adminRoutes({pool,origin,admin={},bookingStatusStore,defaultHousefull=false,feedbackService}){
   const router=express.Router();
   const ready=typeof admin.password==='string'&&admin.password.length>=12&&typeof admin.secret==='string'&&admin.secret.length>=32;
   const sign=value=>createHmac('sha256',admin.secret).update(value).digest('base64url');
@@ -36,6 +36,21 @@ export function adminRoutes({pool,origin,admin={},bookingStatusStore,defaultHous
     }catch{return res.status(401).json({ok:false,message:'Please sign in again.'})}
   });
   router.get('/session',(_req,res)=>res.json({ok:true}));
+  router.get('/feedback',async(req,res)=>{
+    const page=Math.max(1,Math.min(100000,Number.parseInt(req.query.page,10)||1));
+    try{res.json(await feedbackService.list(page))}
+    catch{res.status(503).json({ok:false,message:'Unable to load festival feedback. Please check the database connection.'})}
+  });
+  router.get('/feedback/export',async(_req,res)=>{
+    try{
+      res.set('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.set('Content-Disposition','attachment; filename="kanagee-festival-feedback.xlsx"');
+      await feedbackService.export(res);
+    }catch{
+      if(res.headersSent){res.destroy();return}
+      res.removeHeader('Content-Disposition');res.status(503).type('json').json({ok:false,message:'Unable to export festival feedback. Please try again.'});
+    }
+  });
   router.get('/booking-status',async(_req,res)=>{
     try{
       const saved=await bookingStatusStore.get({fresh:true});
