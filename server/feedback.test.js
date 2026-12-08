@@ -14,7 +14,7 @@ function memoryDatabase(){const rows=[];const calls=[];return {rows,calls,execut
   const fields=['submission_id','name','mobile','contact_consent','visit_dates','overall_rating',...feedbackDepartments.map(d=>d.id),'department_notes','recommendation','highlights','improvements'];
   rows.push({...Object.fromEntries(fields.map((key,i)=>[key,values[i]])),id:rows.length+1,created_at:'2026-12-08T08:00:00Z'});return [{affectedRows:1}];
  }
- if(sql.startsWith('SELECT COUNT(*) AS total,AVG')){const data={total:rows.length,overall_average:rows.length?rows.reduce((n,r)=>n+r.overall_rating,0)/rows.length:null};for(const d of feedbackDepartments){const rated=rows.filter(r=>r[d.id]!=null);data[d.id+'_count']=rated.length;data[d.id+'_average']=rated.length?rated.reduce((n,r)=>n+r[d.id],0)/rated.length:null}return [[data]]}
+ if(sql.startsWith('SELECT COUNT(*) AS total,AVG')){const data={total:rows.length,overall_average:rows.filter(r=>r.overall_rating>0).length?rows.filter(r=>r.overall_rating>0).reduce((n,r)=>n+r.overall_rating,0)/rows.filter(r=>r.overall_rating>0).length:null};for(const d of feedbackDepartments){const rated=rows.filter(r=>r[d.id]!=null);data[d.id+'_count']=rated.length;data[d.id+'_average']=rated.length?rated.reduce((n,r)=>n+r[d.id],0)/rated.length:null}return [[data]]}
  if(sql.startsWith('SELECT id,name,mobile')){const filtered=rows.filter(r=>!sql.includes('WHERE id < ?')||r.id<values[0]).slice().reverse();if(sql.includes('LIMIT 500'))return [filtered.slice(0,500)];const offset=Number(sql.match(/OFFSET (\d+)/)?.[1]||0);return [filtered.slice(offset,offset+20)]}
  throw Error('Unexpected query');
  }};}
@@ -57,6 +57,13 @@ test('Excel feedback export contains ratings, comments, text phone numbers and s
  await run({pool},async base=>{
   await submit(base,input({name:'=HYPERLINK("https://example.com")',mobile:'9876543210',contactConsent:true}));const Cookie=await login(base);
   const response=await fetch(base+'/api/admin/feedback/export',{headers:{Cookie}});assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/spreadsheetml/);
-  const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(Buffer.from(await response.arrayBuffer()));const sheet=workbook.worksheets[0];assert.equal(sheet.getCell('C2').value,'+919876543210');assert.equal(sheet.getCell('C2').numFmt,'@');assert.equal(sheet.getCell('B2').type,ExcelJS.ValueType.String);assert.equal(sheet.getCell('G2').value,5);assert.ok(sheet.getRow(2).values.includes('Loved the flavours.'));assert.ok(sheet.getRow(2).values.includes('Not experienced'));
+  const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(Buffer.from(await response.arrayBuffer()));const sheet=workbook.worksheets[0];assert.equal(sheet.getCell('C2').value,'+919876543210');assert.equal(sheet.getCell('C2').numFmt,'@');assert.equal(sheet.getCell('B2').type,ExcelJS.ValueType.String);assert.equal(sheet.getCell('F2').value,'More seating');assert.ok(sheet.getRow(2).values.includes('Loved the flavours.'));assert.ok(sheet.getRow(2).values.includes(5));
  });
 });
+
+ test('written responses require suggestions and preserve department comments without scores',async()=>{
+ const written=input({overall:undefined,ratings:undefined,recommendation:undefined,improvements:'More seating and clearer queue signs.'});
+ assert.equal(validateFeedback(written).ok,true);
+ for(const improvements of ['', 'short'])assert.equal(validateFeedback({...written,improvements}).ok,false);
+ const pool=memoryDatabase();await run({pool},async base=>{assert.equal((await submit(base,written)).status,201);assert.equal(pool.rows[0].overall_rating,0);const Cookie=await login(base);const result=await (await fetch(base+'/api/admin/feedback',{headers:{Cookie}})).json();assert.equal(result.rows[0].overall,null);assert.equal(result.summary.overallAverage,null);assert.equal(result.rows[0].departmentNotes.food_quality,'Loved the flavours.');assert.equal(result.rows[0].improvements,written.improvements);});
+ });
